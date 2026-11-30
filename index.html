@@ -1863,18 +1863,35 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       io.observe(loadMoreSentinel);
     }
 
+    function scrollToBrandResults(force = false) {
+      const headerEl = document.querySelector('header.site-header');
+      const brandNav = document.querySelector('.brand-nav');
+      if (!brandNav) {
+        if (force || window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 0;
+      const targetTop = Math.max(0, brandNav.getBoundingClientRect().top + window.scrollY - headerH - 12);
+      if (force || window.scrollY > targetTop + 20) {
+        window.scrollTo({ top: targetTop, behavior: 'auto' });
+        pumpImgQueue();
+      }
+    }
+
     brandPillsContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-brand]');
       if (!btn) return;
       activeBrand = btn.getAttribute('data-brand') || 'All';
       renderBrandPills();
       renderCatalogGrid();
+      requestAnimationFrame(() => scrollToBrandResults(false));
     });
 
     toggleSelectedOnlyBtn.addEventListener('click', () => {
       showSelectedOnly = !showSelectedOnly;
       renderCatalogGrid();
       updateSelectionSummaryUI();
+      requestAnimationFrame(() => scrollToBrandResults(false));
     });
 
     searchInput.addEventListener('input', (e) => {
@@ -1900,6 +1917,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       renderBrandPills();
       renderCatalogGrid();
       updateSelectionSummaryUI();
+      requestAnimationFrame(() => scrollToBrandResults(false));
     }
 
     resetFiltersInlineBtn.addEventListener('click', resetAllFilters);
@@ -2052,9 +2070,17 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       const item = catalogById.get(currentModalProductId);
       if (!item) return;
       activeBrand = item.brand;
+      showSelectedOnly = false;
+      if (searchQuery) {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+      }
       detailsDialog.close();
       renderBrandPills();
       renderCatalogGrid();
+      updateSelectionSummaryUI();
+      requestAnimationFrame(() => scrollToBrandResults(true));
     });
 
     document.getElementById('modal-open-selection-btn').addEventListener('click', () => {
