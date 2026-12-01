@@ -123,14 +123,14 @@
     .card-body { padding: 0.68rem 0.75rem 0.75rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; }
     @media (min-width: 640px) { .card-body { padding: 1.05rem; gap: 0.8rem; } }
     .card-info { cursor: pointer; }
-    .card-brand { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-secondary); font-weight: 700; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); line-height: 1.32; min-height: 2.64em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-brand { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-title { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; margin-top: 0.38rem; }
     .card-vol-text { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-cat-tag { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.02em; color: var(--accent-gold-dark); background: var(--bg-secondary); border: 1px solid rgba(184, 145, 70, 0.24); padding: 0.12rem 0.42rem; border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
     article.perfume-card.is-out-of-stock .card-vol-text { color: var(--text-muted); }
     article.perfume-card.is-out-of-stock .card-cat-tag { background: #EFEAE2; color: var(--text-muted); border-color: transparent; }
-    @media (min-width: 640px) { .card-brand { font-size: 11px; } .card-title { font-size: 0.94rem; } .card-meta-row { margin-top: 0.45rem; } .card-vol-text { font-size: 0.78rem; } .card-cat-tag { font-size: 0.7rem; padding: 0.14rem 0.5rem; } }
+    @media (min-width: 640px) { .card-brand { font-size: 11px; } .card-title { font-size: 0.875rem; } .card-meta-row { margin-top: 0.45rem; } .card-vol-text { font-size: 0.78rem; } .card-cat-tag { font-size: 0.7rem; padding: 0.14rem 0.5rem; } }
     .btn-add-card { width: 100%; height: 2.45rem; padding: 0 0.75rem; border-radius: 0.75rem; background: var(--text-primary); color: var(--bg-primary); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .btn-add-card:hover { background: #2E2924; }
     article.perfume-card.is-out-of-stock { opacity: 0.88; }
@@ -174,11 +174,11 @@
     /* Modals & Drawer */
     dialog { padding: 0; border: none; border-radius: 1.25rem; background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 25px 60px -15px rgba(24, 21, 18, 0.35); max-width: 95vw; max-height: 92vh; }
     dialog::backdrop { background: rgba(24, 21, 18, 0.55); }
-    #details-dialog { width: 100%; max-width: 48rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #details-dialog { width: 100%; max-width: 52rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .details-grid { display: grid; grid-template-columns: 1fr; background: var(--bg-primary); }
-    @media (min-width: 768px) { .details-grid { grid-template-columns: 7fr 5fr; } }
-    .details-media { background: var(--bg-secondary); position: relative; display: flex; align-items: center; justify-content: center; min-height: 290px; overflow: hidden; }
-    #modal-image-scroll { width: 100%; height: 300px; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: manipulation; position: relative; }
+    @media (min-width: 768px) { .details-grid { grid-template-columns: 11fr 9fr; } }
+    .details-media { background: var(--bg-secondary); position: relative; display: flex; align-items: center; justify-content: center; min-height: 220px; overflow: hidden; }
+    #modal-image-scroll { width: 100%; height: clamp(220px, 34vh, 290px); display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: manipulation; position: relative; }
     @media (min-width: 640px) { #modal-image-scroll { height: 400px; } }
     .details-media.is-loading #modal-image-scroll::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #EFE8DC 25%, #FAF7F2 50%, #EFE8DC 75%); background-size: 200% 100%; animation: card-shimmer 1.35s infinite linear; }
     #modal-image-scroll img { position: relative; z-index: 1; width: 100%; height: 100%; max-height: 460px; object-fit: contain; padding: 0.75rem; user-select: none; cursor: zoom-in; transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease; }
@@ -197,10 +197,10 @@
     .details-meta-sep { color: var(--border-strong); }
     #modal-brand-name { color: var(--text-secondary); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .modal-close-btn { width: 2rem; height: 2rem; border-radius: 9999px; background: var(--bg-secondary); color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; border: none; cursor: pointer; flex-shrink: 0; }
-    #modal-product-title { font-size: 1.45rem; font-family: var(--font-serif); font-weight: 600; line-height: 1.26; color: var(--text-primary); margin: 0 0 0.5rem; }
-    @media (min-width: 640px) { #modal-product-title { font-size: 1.65rem; } }
+    #modal-product-title { font-size: 1.25rem; font-family: var(--font-serif); font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; color: var(--text-primary); margin: 0 0 0.5rem; }
+    @media (min-width: 640px) { #modal-product-title { font-size: 1.4rem; } }
     #modal-spec-subtitle { font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1.15rem; letter-spacing: 0.01em; }
-    #modal-filter-by-brand-btn { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--accent-gold-dark); background: none; border: none; padding: 0; cursor: pointer; }
+    #modal-filter-by-brand-btn { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--accent-gold-dark); background: none; border: none; padding: 0; cursor: pointer; text-align: left; line-height: 1.35; }
     #modal-filter-by-brand-btn:hover { text-decoration: underline; }
     .details-bottom { border-top: 1px solid var(--border-subtle); padding-top: 1.1rem; }
     .details-qty-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
@@ -212,7 +212,7 @@
     #modal-qty-input { flex: 1; height: 2.75rem; text-align: center; font-weight: 700; font-size: 1rem; background: var(--bg-primary); border: 1px solid var(--border-strong); border-radius: 0.75rem; color: var(--text-primary); outline: none; }
     #modal-open-selection-btn { width: 100%; padding: 0.72rem 1rem; border-radius: 0.75rem; background: var(--accent-gold); color: #FFFFFF; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; }
     #modal-open-selection-btn:hover { background: var(--accent-gold-dark); }
-    dialog#selection-dialog { margin: auto 0 auto auto; height: 100dvh; max-height: 100dvh; width: 100%; max-width: 28rem; border-radius: 1.25rem 0 0 1.25rem; }
+    dialog#selection-dialog { margin: auto 0 auto auto; height: 100dvh; max-height: 100dvh; width: 100%; max-width: 30rem; border-radius: 1.25rem 0 0 1.25rem; }
     @media (max-width: 640px) { dialog#selection-dialog { margin: auto 0 0 0; height: 90dvh; max-height: 90dvh; max-width: 100vw; border-radius: 1.25rem 1.25rem 0 0; } }
     .drawer-shell { display: flex; flex-direction: column; height: 100%; background: var(--bg-primary); }
     .drawer-header { padding: 1.25rem; background: #FFFFFF; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; }
@@ -225,14 +225,15 @@
     .drawer-empty-icon { width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; color: var(--accent-gold-dark); margin-bottom: 0.75rem; }
     #selection-items-list { display: flex; flex-direction: column; gap: 0.625rem; }
     .drawer-item-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem; border-radius: 0.75rem; background: #FFFFFF; border: 1px solid var(--border-subtle); }
-    .drawer-item-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; cursor: pointer; }
+    .drawer-item-left { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; cursor: pointer; }
     .drawer-item-thumb { width: 3rem; height: 3rem; border-radius: 0.5rem; object-fit: cover; background: var(--bg-secondary); border: 1px solid var(--border-subtle); flex-shrink: 0; }
-    .drawer-item-meta { min-width: 0; }
+    .drawer-item-meta { flex: 1; min-width: 0; }
     .drawer-item-top { display: flex; align-items: center; gap: 0.375rem; }
-    .drawer-code-pill { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--text-primary); color: var(--bg-primary); }
-    .drawer-brand-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .drawer-item-note { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.125rem; }
+    .drawer-code-pill { font-size: 0.75rem; font-weight: 700; padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--text-primary); color: var(--bg-primary); flex-shrink: 0; white-space: nowrap; }
+    .drawer-brand-name { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drawer-item-note { font-size: 0.8125rem; line-height: 1.35; font-weight: 600; color: var(--text-primary); margin-top: 0.2rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .drawer-item-controls { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
+    @media (max-width: 639px) { .drawer-item-row { flex-direction: column; align-items: stretch; gap: 0.55rem; } .drawer-item-controls { justify-content: flex-end; padding-top: 0.45rem; border-top: 1px dashed var(--border-subtle); } }
     .drawer-qty-input { width: 2.75rem; text-align: center; font-size: 0.75rem; font-weight: 700; background: var(--bg-primary); border: 1px solid var(--border-strong); border-radius: 0.5rem; padding: 0.25rem 0; color: var(--text-primary); }
     .drawer-remove-btn { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; color: var(--text-muted); background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; }
     .drawer-footer { padding: 1.25rem; background: #FFFFFF; border-top: 1px solid var(--border-subtle); }
@@ -357,7 +358,7 @@
             </div>
             <button type="button" id="close-details-btn" class="modal-close-btn" aria-label="Close details">×</button>
           </div>
-          <h3 id="modal-product-title">Dior Sauvage</h3>
+          <h3 id="modal-product-title">Sauvage</h3>
           <p id="modal-spec-subtitle">100ML · Men</p>
           <button type="button" id="modal-filter-by-brand-btn"><span id="modal-filter-brand-label">View all Dior styles</span><span>→</span></button>
         </div>
@@ -480,12 +481,12 @@
 
     const EXACT_DETAILS_1_TO_176 = `Dior Sauvage~100ML
 Tom Ford Tobacco Vanille~100ML
-Chanel Bleu~100ML
+Chanel Bleu de Chanel~100ML
 Creed Aventus (Black Napoleon)~100ML
 MFK Baccarat Rouge 540 EDP~70ML
-Valentino Uomo Born In Roma Intense~100ML
+Valentino Uomo Born in Roma Intense~100ML
 YSL Libre~90ML
-YSL Black opium~90ML
+YSL Black Opium~90ML
 Versace Eros~100ML
 Carolina Herrera Fearless Queen~80ML
 YSL Y EDP~100ML
@@ -501,10 +502,10 @@ Parfums de Marly Layton~125ML
 Carolina Herrera Untamed Queen~80ML
 Dior Miss Dior~100ML
 Chanel Coco Mademoiselle~100ML
-GUCCI Bloom~100ML
+Gucci Bloom~100ML
 MFK Baccarat Rouge 540~70ML
 Valentino Donna Born in Roma~100ML
-Armani acqua di gio~100ML
+Armani Acqua di Giò~100ML
 Initio Oud for Greatness~90ML
 Creed Silver Mountain Water~100ML
 YSL MYSLF~100ML
@@ -514,8 +515,8 @@ Parfums de Marly Althair~125ML
 Parfums de Marly Delina~75ML
 Prada Paradoxe~90ML
 Creed Millesime Imperial~100ML
-LV Afternoon swim~100ML
-LV City of stars~100ML
+LV Afternoon Swim~100ML
+LV City of Stars~100ML
 Tom Ford Lost Cherry~100ML
 Tom Ford Fucking Fabulous~100ML
 Carolina Herrera Bad Boy Elixir~100ML
@@ -526,22 +527,22 @@ Versace Bright Crystal~90ML
 MFK Oud Silk Mood~70ML
 YSL Mon Paris~90ML
 Versace Eros Flame~100ML
-GUCCI Flora Gorgeous Jasmine~100ML
+Gucci Flora Gorgeous Jasmine~100ML
 Chanel Chance Eau Splendide~100ML
 Creed Absolu Aventus~75ML
-Dior j'adore~100ML
+Dior J'adore~100ML
 JPG Le Male Le Parfum~125ML
 JPG Scandal~100ML
 Jean Paul Gaultier Gaultier²~100ML
 JPG Le Beau~125ML
 Valentino Donna Born in Roma Green Stravaganza~100ML
-Valentino Donna Born In Roma Pink PP~100ML
-Valentino Uomo Born In Roma The Gold~100ML
+Valentino Donna Born in Roma Pink PP~100ML
+Valentino Uomo Born in Roma The Gold~100ML
 Valentino Uomo Born in Roma Green Stravaganza~100ML
 Paco Rabanne Invictus~100ML
 Armaf Club de Nuit Intense~105ML
 Armaf Club de Nuit Untold~105ML
-Armaf Club De Nuit Woman Extrait~105ML
+Armaf Club de Nuit Woman Extrait~105ML
 Lancome La Vie Est Belle~75ML
 Chanel N°5 EDP~100ML
 Armani Stronger With You Intensely~100ML
@@ -556,8 +557,8 @@ MFK Grand Soir~70ML
 MFK Baccarat Rouge 540~200ML
 Creed Virgin Island Water~100ML
 Carolina Herrera Good Girl Blush~80ML
-GUCCI Guilty Pour Homme~90ML
-GUCCI Guilty~75ML
+Gucci Guilty Pour Homme~90ML
+Gucci Guilty~75ML
 Burberry Her Elixir de Parfum~100ML
 Burberry Her~100ML
 Dior Homme Parfum~100ML
@@ -567,12 +568,12 @@ Viktor & Rolf Spicebomb Extreme~90ML
 DG Devotion~100ML
 Prada Luna Rossa Ocean~100ML
 Prada Luna Rossa~100ML
-Valentino Donna Born In Roma The Gold~100ML
-Valentino Donna Born In Roma Coral Fantasy~100ML
+Valentino Donna Born in Roma The Gold~100ML
+Valentino Donna Born in Roma Coral Fantasy~100ML
 Valentino Uomo Born in Roma Extradose~100ML
-Valentino Uomo Born In Roma Rockstud Noir~100ML
-Valentino Uomo Born In Roma Coral Fantasy~100ML
-Valentino Donna Born In Roma Intense~100ML
+Valentino Uomo Born in Roma Rockstud Noir~100ML
+Valentino Uomo Born in Roma Coral Fantasy~100ML
+Valentino Donna Born in Roma Intense~100ML
 Chanel Coco Noir~100ML
 Chanel Chance Eau Fraiche~100ML
 Chanel N°5 L'Eau~100ML
@@ -596,7 +597,7 @@ Le Labo Santal 33~100ML
 Burberry My Burberry Blush~90ML
 Burberry Her Eau de Toilette~100ML
 DG Light Blue Pour Homme Summer Vibes~125ML
-DG Light Blue pour Homme~125ML
+DG Light Blue Pour Homme~125ML
 DG Light Blue~100ML
 Kayali Eden Juicy Apple | 01~100ML
 Kayali Yum Boujee Marshmallow~100ML
@@ -626,7 +627,7 @@ Jean Paul Gaultier Ultra Male~125ML
 Initio Musk Therapy~90ML
 Tom Ford Neroli Portofino Parfum~100ML
 Tom Ford Vanilla Sex~100ML
-GUCCI Flora Gorgeous Gardenia~100ML
+Gucci Flora Gorgeous Gardenia~100ML
 Creed Himalaya~100ML
 Dior Mini Gift Box~30ML × 4
 LV Mini Gift Box~30ML × 4
@@ -661,7 +662,7 @@ Gucci Bloom Intense~100ML`.split('\n');
 027~Dior~Miss Dior~100ML
 036~Carolina Herrera~212 Sexy Men~100ML
 042~Jean Paul Gaultier~Le Male Elixir Absolu~125ML
-050~Armani~Acqua Di Gio Profumo~100ML
+050~Armani~Acqua di Giò Profumo~100ML
 054~Parfums de Marly~Greenley~125ML
 058~Xerjoff~Alexandria II~100ML
 059~Chanel~Coco Mademoiselle EDP~100ML
@@ -674,20 +675,20 @@ Gucci Bloom Intense~100ML`.split('\n');
 092~Yves Saint Laurent~L'Homme EDP~100ML
 099~Le Labo~Another 13~100ML
 102~Dior~Hypnotic Poison~100ML
-103~Valentino~Uomo Born In Roma Ivory~100ML
+103~Valentino~Uomo Born in Roma Ivory~100ML
 104~Valentino~Donna Born in Roma Ivory EDP~100ML
 105~Gucci~Guilty Pour Femme EDP~90ML
-110~Armani~Acqua di Giò 4-piece set~4×30ML
-111~Versace~4-piece set~4×30ML
-112~Valentino~Black Box 4-piece set~4×30ML
-113~Chanel~9-piece set~9×7.5ML
-115~Le Labo~4-piece set~4×30ML
-116~Paco Rabanne~Million 4-piece Set~4×30ML
+110~Armani~Acqua di Giò 4-Piece Set~4×30ML
+111~Versace~4-Piece Set~4×30ML
+112~Valentino~Black Box 4-Piece Set~4×30ML
+113~Chanel~9-Piece Set~9×7.5ML
+115~Le Labo~4-Piece Set~4×30ML
+116~Paco Rabanne~Million 4-Piece Set~4×30ML
 117~Bond No. 9~New York Nights~100ML
 118~Bond No. 9~Madison Avenue~100ML
-121~Jean Paul Gaultier~4-piece set~4×40ML
+121~Jean Paul Gaultier~4-Piece Set~4×40ML
 123~Jean Paul Gaultier~Le Male Le Parfum EDP Intense~125ML
-124~Fragrance Favorites~Discovery Gift Set for Her, 12-piece Set~12×5ML
+124~Fragrance Favorites~Discovery Gift Set for Her, 12-Piece Set~12×5ML
 127~Prada~Paradigme EDP~100ML
 129~Carolina Herrera~Good Girl Sparkling Ice EDP~80ML
 130~Kayali~Vanilla 28 EDP~100ML
@@ -723,7 +724,7 @@ Gucci Bloom Intense~100ML`.split('\n');
 178~Louis Vuitton~Météore EDP~100ML
 179~Louis Vuitton~Les Sables Roses EDP~100ML
 180~Paco Rabanne~Phantom in Red Parfum Elixir~100ML
-A20~Armani~Acqua Di Giò Profondo~100ML
+A20~Armani~Acqua di Giò Profondo~100ML
 A25~Parfums de Marly~Perseus~125ML
 A28~Versace~Eros EDP~100ML
 A51~Prada~Luna Rossa Ocean Le Parfum~100ML
@@ -745,7 +746,7 @@ A131~Creed~Centaurus~100ML
 A134~Paco Rabanne~Phantom Intense~100ML
 A136~Carolina Herrera~Very Good Girl Elixir EDP~80ML
 A139~Paco Rabanne~1 Million Elixir~100ML
-A142~Armani~Acqua Di Giò Elixir~100ML
+A142~Armani~Acqua di Giò Elixir~100ML
 A144~Gucci~Flora Gorgeous Magnolia~100ML
 A145~Gucci~Flora Gorgeous Orchid~100ML
 A152~Chanel~Allure Homme Sport EDT~100ML
@@ -800,7 +801,7 @@ A224~Dolce & Gabbana~The One For Men EDP~100ML
 A225~Versace~Eau Fraîche Extrême Pour Homme~100ML
 A226~Dior~Miss Dior Rose Essence~100ML
 A228~Carolina Herrera~Good Girl Supreme EDP~80ML
-A232~Armani~Acqua Di Giò Absolu~125ML
+A232~Armani~Acqua di Giò Absolu~125ML
 A233~Dior~J'adore Parfum d'Eau~100ML
 A234~Paco Rabanne~1 Million Lucky EDT~100ML
 A235~Carolina Herrera~Good Girl Sparkling Ice EDP~80ML
@@ -843,6 +844,46 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
 
     function formatStyleCode(num) {
       return '#' + (num < 100 ? String(num).padStart(2, '0') : String(num));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeSearchText(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    function getDisplayTitle(item) {
+      if (!item) return '';
+      let name = item.id > BASE_STYLES ? item.note : item.title;
+      if (item.id <= BASE_STYLES) {
+        const aliases = {
+          'Maison Francis Kurkdjian': ['Maison Francis Kurkdjian', 'MFK'],
+          'Louis Vuitton': ['Louis Vuitton', 'LV'],
+          'Yves Saint Laurent': ['Yves Saint Laurent', 'YSL'],
+          'Jean Paul Gaultier': ['Jean Paul Gaultier', 'JPG'],
+          'Dolce & Gabbana': ['Dolce & Gabbana', 'DG'],
+          'Lancome': ['Lancôme', 'Lancome']
+        };
+        const prefixes = aliases[item.brand] || [item.brand];
+        for (let i = 0; i < prefixes.length; i++) {
+          const escaped = prefixes[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`^${escaped}\\s+`, 'i');
+          if (re.test(name)) {
+            const stripped = name.replace(re, '').trim();
+            if (stripped) {
+              name = stripped;
+              break;
+            }
+          }
+        }
+      }
+      return name.replace(/\s*\(Female\)\s*$/i, '').trim();
     }
 
     function getProductCategory(item) {
@@ -1014,6 +1055,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       catalogById = new Map();
       catalogByCode = new Map();
       catalog.forEach(item => {
+        item.displayTitle = getDisplayTitle(item);
         catalogById.set(item.id, item);
         catalogByCode.set(item.code, item);
       });
@@ -1503,8 +1545,8 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       let html = `<button type="button" data-brand="All" class="brand-pill ${activeBrand === 'All' ? 'active' : ''}"><span>All</span><span class="pill-count">${visibleCatalog.length}</span></button>`;
       sortedBrands.forEach(brand => {
         const isActive = activeBrand === brand;
-        const safeBrand = brand.replace(/"/g, '&quot;');
-        html += `<button type="button" data-brand="${safeBrand}" class="brand-pill ${isActive ? 'active' : ''}"><span>${brand}</span><span class="pill-count">${counts[brand]}</span></button>`;
+        const safeBrand = escapeHtml(brand);
+        html += `<button type="button" data-brand="${safeBrand}" class="brand-pill ${isActive ? 'active' : ''}"><span>${safeBrand}</span><span class="pill-count">${counts[brand]}</span></button>`;
       });
       brandPillsContainer.innerHTML = html;
       const activeBtn = brandPillsContainer.querySelector('.brand-pill.active');
@@ -1512,17 +1554,18 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     }
 
     function getFilteredCatalog() {
-      const q = searchQuery.trim().toLowerCase();
+      const q = normalizeSearchText(searchQuery.trim());
       const numericQuery = q.replace(/^#/, '').replace(/^yyx-/, '').replace(/^0+/, '');
       return visibleCatalog.filter(item => {
         if (showSelectedOnly && !(selection[item.code] > 0)) return false;
         if (activeBrand !== 'All' && item.brand !== activeBrand) return false;
         if (!q) return true;
         const codeLower = item.code.toLowerCase();
-        const brandLower = item.brand.toLowerCase();
-        const titleLower = (item.title || '').toLowerCase();
+        const brandLower = normalizeSearchText(item.brand);
+        const titleLower = normalizeSearchText(item.title);
+        const displayLower = normalizeSearchText(item.displayTitle);
         const padded3 = item.padded3;
-        return codeLower.includes(q) || brandLower.includes(q) || titleLower.includes(q) || padded3.includes(q) || (item.id <= BASE_STYLES && numericQuery && String(item.id) === numericQuery);
+        return codeLower.includes(q) || brandLower.includes(q) || titleLower.includes(q) || displayLower.includes(q) || padded3.includes(q) || (item.id <= BASE_STYLES && numericQuery && String(item.id) === numericQuery);
       }).sort((a, b) => Number(isProductOutOfStock(a)) - Number(isProductOutOfStock(b)));
     }
 
@@ -1542,7 +1585,10 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       const qty = isOos ? 0 : (selection[item.code] || 0);
       const isSelected = qty > 0;
       const category = getProductCategory(item);
-      return `<article class="perfume-card ${isSelected ? 'is-selected' : ''} ${isOos ? 'is-out-of-stock' : ''}" data-product-id="${item.id}"><div class="card-image-wrap" data-open-details="${item.id}"><span class="style-code-badge">${item.code}</span><span class="selected-qty-pill ${isSelected ? '' : 'hidden'}" data-card-pill="${item.id}">✓ ${qty}</span><img src="${BLANK_GIF}" alt="${item.code} ${item.title}" data-pid="${item.id}" data-grid-img="1" data-queued="0" data-stage="0" data-loaded="0" referrerpolicy="no-referrer" decoding="async" onload="window.__onCatalogImgLoad(this)" onerror="window.__onCatalogImgErr(this, ${item.id})" /></div><div class="card-body"><div class="card-info" data-open-details="${item.id}"><div class="card-brand">${item.brand.toUpperCase()}</div><div class="card-title">${item.title}</div><div class="card-meta-row"><span class="card-vol-text">${item.volume}</span>${category ? `<span class="card-cat-tag">${category}</span>` : ''}</div></div><div data-card-action-wrap="${item.id}">${getCardActionMarkup(item.id, item.code, qty)}</div></div></article>`;
+      const safeBrand = escapeHtml(item.brand.toUpperCase());
+      const safeDisplayTitle = escapeHtml(item.displayTitle);
+      const safeAlt = escapeHtml(`${item.code} ${item.title}`);
+      return `<article class="perfume-card ${isSelected ? 'is-selected' : ''} ${isOos ? 'is-out-of-stock' : ''}" data-product-id="${item.id}"><div class="card-image-wrap" data-open-details="${item.id}"><span class="style-code-badge">${item.code}</span><span class="selected-qty-pill ${isSelected ? '' : 'hidden'}" data-card-pill="${item.id}">✓ ${qty}</span><img src="${BLANK_GIF}" alt="${safeAlt}" data-pid="${item.id}" data-grid-img="1" data-queued="0" data-stage="0" data-loaded="0" referrerpolicy="no-referrer" decoding="async" onload="window.__onCatalogImgLoad(this)" onerror="window.__onCatalogImgErr(this, ${item.id})" /></div><div class="card-body"><div class="card-info" data-open-details="${item.id}"><div class="card-brand">${safeBrand}</div><div class="card-title">${safeDisplayTitle}</div><div class="card-meta-row"><span class="card-vol-text">${escapeHtml(item.volume)}</span>${category ? `<span class="card-cat-tag">${category}</span>` : ''}</div></div><div data-card-action-wrap="${item.id}">${getCardActionMarkup(item.id, item.code, qty)}</div></div></article>`;
     }
 
     function scheduleNextIdleBatch() {
@@ -1651,7 +1697,9 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
         const qty = selection[item.code];
         const thumbUrl = getBestCachedThumb(item);
         const wsrvFirst = thumbUrl.includes('wsrv.nl') ? '1' : '0';
-        return `<div class="drawer-item-row" data-drawer-row="${item.id}"><div class="drawer-item-left" data-drawer-open-details="${item.id}"><img src="${thumbUrl}" alt="${item.code}" data-pid="${item.id}" data-loaded="1" data-stage="0" data-wsrv-first="${wsrvFirst}" data-started="${now}" referrerpolicy="no-referrer" decoding="async" onload="window.__onCatalogImgLoad(this)" onerror="window.__onCatalogImgErr(this, ${item.id})" class="drawer-item-thumb" /><div class="drawer-item-meta"><div class="drawer-item-top"><span class="drawer-code-pill">${item.code}</span><span class="drawer-brand-name">${item.brand}</span></div><div class="drawer-item-note">${item.title}</div></div></div><div class="drawer-item-controls"><button type="button" data-drawer-action="dec" data-id="${item.id}" class="stepper-btn-dec" style="background:var(--bg-secondary);">−</button><input type="number" min="0" max="9999" value="${qty}" data-drawer-action="input" data-id="${item.id}" aria-label="Quantity for ${item.code}" class="drawer-qty-input" /><button type="button" data-drawer-action="inc" data-id="${item.id}" class="stepper-btn-inc">+</button><button type="button" data-drawer-action="remove" data-id="${item.id}" aria-label="Remove ${item.code}" class="drawer-remove-btn">×</button></div></div>`;
+        const safeBrand = escapeHtml(item.brand);
+        const safeDisplayTitle = escapeHtml(item.displayTitle);
+        return `<div class="drawer-item-row" data-drawer-row="${item.id}"><div class="drawer-item-left" data-drawer-open-details="${item.id}"><img src="${thumbUrl}" alt="${escapeHtml(item.code)}" data-pid="${item.id}" data-loaded="1" data-stage="0" data-wsrv-first="${wsrvFirst}" data-started="${now}" referrerpolicy="no-referrer" decoding="async" onload="window.__onCatalogImgLoad(this)" onerror="window.__onCatalogImgErr(this, ${item.id})" class="drawer-item-thumb" /><div class="drawer-item-meta"><div class="drawer-item-top"><span class="drawer-code-pill">${escapeHtml(item.code)}</span><span class="drawer-brand-name">${safeBrand}</span></div><div class="drawer-item-note">${safeDisplayTitle}</div></div></div><div class="drawer-item-controls"><button type="button" data-drawer-action="dec" data-id="${item.id}" class="stepper-btn-dec" style="background:var(--bg-secondary);">−</button><input type="number" min="0" max="9999" value="${qty}" data-drawer-action="input" data-id="${item.id}" aria-label="Quantity for ${escapeHtml(item.code)}" class="drawer-qty-input" /><button type="button" data-drawer-action="inc" data-id="${item.id}" class="stepper-btn-inc">+</button><button type="button" data-drawer-action="remove" data-id="${item.id}" aria-label="Remove ${escapeHtml(item.code)}" class="drawer-remove-btn">×</button></div></div>`;
       }).join('');
     }
 
@@ -1759,7 +1807,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
 
       modalCodeText.textContent = item.code;
       modalBrandName.textContent = item.brand;
-      modalProductTitle.textContent = item.title;
+      modalProductTitle.textContent = item.displayTitle;
       const category = getProductCategory(item);
       modalSpecSubtitle.textContent = category ? `${item.volume} · ${category}` : item.volume;
       modalFilterBrandLabel.textContent = `View all ${item.brand} styles`;
