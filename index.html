@@ -451,6 +451,7 @@
     const FILE_SUFFIX_ENC = '%E6%AD%A3.webp';
     const ZERO_PAD2_IDS = new Set([6]);
     const BASE_STYLES = 176;
+    const MINI_FILTER_KEY = 'Mini Sets';
     const BATCH_SIZE = 30;
     const IDLE_BATCH_DELAY_MS = 45;
     const MAX_CONCURRENT_IMAGES = (window.innerWidth && window.innerWidth < 640) ? 6 : 8;
@@ -984,6 +985,10 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       }
 
       return 'Unisex';
+    }
+
+    function isMiniPerfume(item) {
+      return getProductCategory(item) === 'Gift Set';
     }
 
     let catalog = [];
@@ -1534,19 +1539,32 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
 
     function getBrandCounts() {
       const counts = {};
-      visibleCatalog.forEach(item => { counts[item.brand] = (counts[item.brand] || 0) + 1; });
+      let miniCount = 0;
+      visibleCatalog.forEach(item => {
+        if (isMiniPerfume(item)) {
+          miniCount += 1;
+        } else {
+          counts[item.brand] = (counts[item.brand] || 0) + 1;
+        }
+      });
       const sortedBrands = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-      return { counts, sortedBrands };
+      return { counts, miniCount, sortedBrands };
     }
 
     function renderBrandPills() {
-      const { counts, sortedBrands } = getBrandCounts();
-      if (activeBrand !== 'All' && !counts[activeBrand]) { activeBrand = 'All'; }
+      const { miniCount, sortedBrands } = getBrandCounts();
+      const validFilters = new Set(sortedBrands);
+      if (miniCount > 0) validFilters.add(MINI_FILTER_KEY);
+      if (activeBrand !== 'All' && !validFilters.has(activeBrand)) { activeBrand = 'All'; }
       let html = `<button type="button" data-brand="All" class="brand-pill ${activeBrand === 'All' ? 'active' : ''}"><span>All</span><span class="pill-count">${visibleCatalog.length}</span></button>`;
+      if (miniCount > 0) {
+        const safeMini = escapeHtml(MINI_FILTER_KEY);
+        html += `<button type="button" data-brand="${safeMini}" class="brand-pill ${activeBrand === MINI_FILTER_KEY ? 'active' : ''}"><span>${safeMini}</span></button>`;
+      }
       sortedBrands.forEach(brand => {
         const isActive = activeBrand === brand;
         const safeBrand = escapeHtml(brand);
-        html += `<button type="button" data-brand="${safeBrand}" class="brand-pill ${isActive ? 'active' : ''}"><span>${safeBrand}</span><span class="pill-count">${counts[brand]}</span></button>`;
+        html += `<button type="button" data-brand="${safeBrand}" class="brand-pill ${isActive ? 'active' : ''}"><span>${safeBrand}</span></button>`;
       });
       brandPillsContainer.innerHTML = html;
       const activeBtn = brandPillsContainer.querySelector('.brand-pill.active');
@@ -1558,7 +1576,11 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       const numericQuery = q.replace(/^#/, '').replace(/^yyx-/, '').replace(/^0+/, '');
       return visibleCatalog.filter(item => {
         if (showSelectedOnly && !(selection[item.code] > 0)) return false;
-        if (activeBrand !== 'All' && item.brand !== activeBrand) return false;
+        if (activeBrand === MINI_FILTER_KEY) {
+          if (!isMiniPerfume(item)) return false;
+        } else if (activeBrand !== 'All') {
+          if (isMiniPerfume(item) || item.brand !== activeBrand) return false;
+        }
         if (!q) return true;
         const codeLower = item.code.toLowerCase();
         const brandLower = normalizeSearchText(item.brand);
@@ -1810,7 +1832,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       modalProductTitle.textContent = item.displayTitle;
       const category = getProductCategory(item);
       modalSpecSubtitle.textContent = category ? `${item.volume} · ${category}` : item.volume;
-      modalFilterBrandLabel.textContent = `View all ${item.brand} styles`;
+      modalFilterBrandLabel.textContent = isMiniPerfume(item) ? `View all ${MINI_FILTER_KEY}` : `View all ${item.brand} styles`;
 
       const isOos = isProductOutOfStock(item);
       const qtyHeader = detailsDialog.querySelector('.details-qty-header');
@@ -2117,7 +2139,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     document.getElementById('modal-filter-by-brand-btn').addEventListener('click', () => {
       const item = catalogById.get(currentModalProductId);
       if (!item) return;
-      activeBrand = item.brand;
+      activeBrand = isMiniPerfume(item) ? MINI_FILTER_KEY : item.brand;
       showSelectedOnly = false;
       if (searchQuery) {
         searchQuery = '';
