@@ -1,0 +1,87 @@
+name: Sync 361 Catalog Stock
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    paths:
+      - 'wh_extra.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge Warehouse 1, 2 and 3 into stock.json
+        env:
+          STOCK_UPSTREAM_URL: ${{ secrets.STOCK_UPSTREAM_URL }}
+        run: |
+          node -e '
+            (async () => {
+              const fs = require("fs");
+              const base = process.env.STOCK_UPSTREAM_URL;
+              if (!base) throw new Error("Missing STOCK_UPSTREAM_URL");
+              const sep = base.includes("?") ? "&" : "?";
+              const res = await fetch(base + sep + "t=" + Date.now());
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              const data = await res.json();
+
+              const inStockSet = new Set();
+
+              // 1. Warehouse 1 (Direct YYX-01 ~ YYX-176)
+              const availById = new Map();
+              for (const m of data.models || []) {
+                const match = /^YYX-?0*(\d+)$/i.exec(String(m.model || "").replace(/\s+/g, ""));
+                if (!match) continue;
+                const id = Number(match[1]);
+                if (id < 1 || id > 176) continue;
+                let avail = 0;
+                if (m.warehouses && typeof m.warehouses === "object" && Object.keys(m.warehouses).length > 0) {
+                  for (const v of Object.values(m.warehouses)) {
+                    const n = Number(v);
+                    if (Number.isFinite(n) && n > 0) avail += n;
+                  }
+                } else {
+                  const t = Number(m.total);
+                  if (Number.isFinite(t) && t > 0) avail = t;
+                }
+                availById.set(id, (availById.get(id) || 0) + avail);
+              }
+              for (const [id, avail] of availById.entries()) {
+                if (avail > 0) {
+                  const code = "#" + (id < 100 ? String(id).padStart(2, "0") : String(id));
+                  inStockSet.add(code);
+                }
+              }
+
+              // 2. Warehouse 2 (Laoluo) + Warehouse 3 (XB) from wh_extra.json
+              if (fs.existsSync("wh_extra.json")) {
+                try {
+                  const extra = JSON.parse(fs.readFileSync("wh_extra.json", "utf8"));
+                  for (const code of extra.inStock || []) {
+                    if (typeof code === "string" && code.trim()) inStockSet.add(code.trim());
+                  }
+                } catch (e) {}
+              }
+
+              const inStock = Array.from(inStockSet).sort();
+              const nextBody = JSON.stringify({
+                inStock,
+                count: inStock.length,
+                updatedAt: data.fetched_at || null
+              }) + "\n";
+              const prevBody = fs.existsSync("stock.json") ? fs.readFileSync("stock.json", "utf8") : "";
+              if (prevBody !== nextBody) fs.writeFileSync("stock.json", nextBody);
+            })();
+          '
+      - name: Commit stock.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stock.json
+          git diff --cached --quiet || git commit -m "chore: sync 3-warehouse stock"
+          git push
