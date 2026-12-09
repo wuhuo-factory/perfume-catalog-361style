@@ -68,6 +68,40 @@ jobs:
                 } catch (e) {}
               }
 
+              // 3. 网站同款双向互通（三仓任意有货，整组网站编号全点亮）
+              const EQUIVALENT_GROUPS = [
+                ["#22", "027"],
+                ["#23", "059"],
+                ["#51", "A250"],
+                ["#53", "123"],
+                ["#82", "A241"],
+                ["#88", "A51"],
+                ["#91", "A259"],
+                ["#105", "A220"],
+                ["#108", "A111"],
+                ["#114", "A197"],
+                ["#136", "A81"],
+                ["#137", "102"],
+                ["#152", "B207"],
+                ["#161", "130"],
+                ["#173", "023"],
+                ["#175", "105"],
+                ["083", "B210"],
+                ["087", "A217"],
+                ["099", "A182"],
+                ["115", "B206"],
+                ["129", "A235"],
+                ["164", "A176"],
+                ["166", "A165"],
+                ["174", "A139"],
+                ["180", "A265"]
+              ];
+              for (const group of EQUIVALENT_GROUPS) {
+                if (group.some(code => inStockSet.has(code))) {
+                  for (const code of group) inStockSet.add(code);
+                }
+              }
+
               const inStock = Array.from(inStockSet).sort();
               const nextBody = JSON.stringify({
                 inStock,
