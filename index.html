@@ -21,19 +21,6 @@
   <script>
     if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
     window.scrollTo(0, 0);
-    window.__STOCK_API_URL = './stock.json';
-    window.__STOCK_PREFETCH = (function () {
-      if (typeof fetch !== 'function' || window.location.protocol === 'file:') return Promise.resolve(null);
-      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
-      return fetch(window.__STOCK_API_URL, {
-        cache: 'no-cache',
-        signal: ctrl ? ctrl.signal : undefined
-      })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; })
-        .finally(function () { if (timer) clearTimeout(timer); });
-    })();
   </script>
 
   <style>
@@ -301,7 +288,7 @@
         <span class="hero-trust-sep">|</span>
         <span class="hero-trust-highlight">2–5 Business Day Delivery</span>
         <span class="hero-trust-sep hero-trust-sep-last">|</span>
-        <span class="hero-trust-full" id="hero-styles-ready">In-Stock Styles Ready</span>
+        <span class="hero-trust-full" id="hero-styles-ready">361 Styles Ready</span>
       </div>
     </div>
   </section>
@@ -472,10 +459,6 @@
     const STALL_TIMEOUT_MS = 10000;
     const STORAGE_KEY_SELECTION_V1 = 'wuhuo_perfume_selection_176_v1';
     const STORAGE_KEY_SELECTION_V2 = 'wuhuo_perfume_selection_by_code_v2';
-    const STORAGE_KEY_STOCK_CACHE = 'wuhuo_perfume_361_instock_cache_v1';
-    const STOCK_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-    const INITIAL_STOCK_WAIT_MS = 600;
-    const STOCK_API_URL = window.__STOCK_API_URL || './stock.json';
     const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     // Legacy ID mapping for 352..359 before B210/B211 were moved after B208
@@ -490,7 +473,6 @@
     let gridRenderEpoch = 0;
     let idleBatchTimer = null;
     let scrollPumpRaf = 0;
-    let liveInStockSet = null;
 
     // Auto circuit breaker for wsrv.nl if proxy fails/throttles while direct ./images/ works
     let consecutiveWsrvFails = 0;
@@ -743,12 +725,6 @@ Gucci Bloom Intense~100ML`.split('\n');
 178~Louis Vuitton~Météore EDP~100ML
 179~Louis Vuitton~Les Sables Roses EDP~100ML
 180~Paco Rabanne~Phantom in Red Parfum Elixir~100ML
-181~Stephane Humbert Lucas~God of Fire~50ML
-185~Bond No. 9~The Scent of Peace Natural~100ML
-195~Maison Margiela~Replica Lazy Sunday Morning EDT~100ML
-196~Ariana Grande~Cloud EDP~100ML
-197~Jo Milano Paris~Game of Spades Wildcard Parfum~100ML
-199~Jean Paul Gaultier~Le Beau Paradise Garden EDP~125ML
 A20~Armani~Acqua di Giò Profondo~100ML
 A25~Parfums de Marly~Perseus~125ML
 A28~Versace~Eros EDP~100ML
@@ -969,7 +945,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       // Specific designer Unisex fragrances
       if (
         t.includes('gaultier²') ||
-        /gris dior|babycat|\bblouse\b|club de nuit untold|th[eé] yulong|\b1957\b|paris - paris|toy 2 pearl|pride edition|jardin sur le nil|stronger with you amber|lazy sunday morning/i.test(t)
+        /gris dior|babycat|\bblouse\b|club de nuit untold|th[eé] yulong|\b1957\b|paris - paris|toy 2 pearl|pride edition|jardin sur le nil|stronger with you amber/i.test(t)
       ) {
         return 'Unisex';
       }
@@ -982,7 +958,6 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
         brand === 'jo malone' ||
         brand === 'coach' ||
         brand === 'mugler' ||
-        brand === 'ariana grande' ||
         brand === "victoria's secret" ||
         t.includes('n°5') ||
         t.trim() === 'gucci guilty' ||
@@ -1042,53 +1017,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     }
 
     function isProductHidden(item) { return matchesProductList(item, HIDDEN_PRODUCT_IDS); }
-    function isProductOutOfStock(item) {
-      if (!item) return true;
-      if (matchesProductList(item, OUT_OF_STOCK_IDS)) return true;
-      if (liveInStockSet !== null) {
-        return !liveInStockSet.has(item.code.toUpperCase());
-      }
-      return false;
-    }
-
-    function getInStockCatalog() {
-      return visibleCatalog.filter(item => !isProductOutOfStock(item));
-    }
-
-    function extractInStockSet(payload) {
-      if (!payload || typeof payload !== 'object' || !Array.isArray(payload.inStock)) return null;
-      const nextSet = new Set();
-      payload.inStock.forEach(code => {
-        const normalized = String(code || '').trim().toUpperCase();
-        if (normalized) nextSet.add(normalized);
-      });
-      return nextSet.size > 0 ? nextSet : null;
-    }
-
-    function loadCachedInStock() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_STOCK_CACHE);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.inStock) || typeof parsed.ts !== 'number') return false;
-        if (Date.now() - parsed.ts > STOCK_CACHE_MAX_AGE_MS) return false;
-        const cachedSet = extractInStockSet(parsed);
-        if (!cachedSet) return false;
-        liveInStockSet = cachedSet;
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function saveCachedInStock(inStockSet) {
-      try {
-        localStorage.setItem(STORAGE_KEY_STOCK_CACHE, JSON.stringify({
-          inStock: Array.from(inStockSet),
-          ts: Date.now()
-        }));
-      } catch (e) {}
-    }
+    function isProductOutOfStock(item) { return matchesProductList(item, OUT_OF_STOCK_IDS); }
 
     function buildCatalog() {
       const baseItems = EXACT_BRANDS_1_TO_176.slice(0, BASE_STYLES).map((defaultBrand, idx) => {
@@ -1423,7 +1352,6 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       } catch (e) { selection = {}; }
     }
 
-    const hasLocalStockCache = loadCachedInStock();
     loadSelectionFromStorage();
 
     let activeBrand = 'All';
@@ -1479,6 +1407,10 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     const statusToast = document.getElementById('status-toast');
     const statusToastText = document.getElementById('status-toast-text');
 
+    if (heroStylesReady) {
+      heroStylesReady.textContent = `${visibleCatalog.length} Styles Ready`;
+    }
+
     function pushModalHistoryIfNeeded() {
       if (!modalHistoryPushed) {
         try { history.pushState({ wuhuoModal: true }, ''); modalHistoryPushed = true; } catch (e) {}
@@ -1494,89 +1426,6 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
 
     function saveSelection() {
       try { localStorage.setItem(STORAGE_KEY_SELECTION_V2, JSON.stringify(selection)); } catch (e) {}
-    }
-
-    function pruneOutOfStockSelection(notify) {
-      let removedCount = 0;
-      Object.keys(selection).forEach(code => {
-        const item = catalogByCode.get(code);
-        if (!item || isProductHidden(item) || isProductOutOfStock(item)) {
-          delete selection[code];
-          removedCount += 1;
-        }
-      });
-      if (removedCount > 0) {
-        saveSelection();
-        if (notify) {
-          showToast(`Removed ${removedCount} out-of-stock ${removedCount === 1 ? 'style' : 'styles'} from your selection`);
-        }
-      }
-      return removedCount;
-    }
-
-    function syncModalStockUI(item) {
-      if (!item) return;
-      const qty = selection[item.code] || 0;
-      const isOos = isProductOutOfStock(item);
-      const qtyHeader = detailsDialog.querySelector('.details-qty-header');
-      const stepperRow = detailsDialog.querySelector('.modal-stepper-row');
-      let oosNotice = detailsDialog.querySelector('#modal-oos-notice');
-      if (!oosNotice && stepperRow) {
-        oosNotice = document.createElement('div');
-        oosNotice.id = 'modal-oos-notice';
-        oosNotice.className = 'details-oos-notice hidden';
-        oosNotice.textContent = 'Currently Out of Stock · Restocking Soon';
-        stepperRow.parentNode.insertBefore(oosNotice, stepperRow);
-      }
-      if (qtyHeader) qtyHeader.classList.toggle('hidden', isOos);
-      if (stepperRow) stepperRow.classList.toggle('hidden', isOos);
-      if (oosNotice) oosNotice.classList.toggle('hidden', !isOos);
-      modalClearItemBtn.classList.toggle('hidden', isOos || qty === 0);
-      modalImage.style.filter = isOos ? 'grayscale(100%)' : '';
-      modalQtyInput.value = String(isOos ? 0 : qty);
-    }
-
-    async function syncStockStatus(shouldRerender) {
-      try {
-        let data = null;
-        if (window.__STOCK_PREFETCH) {
-          data = await window.__STOCK_PREFETCH;
-          window.__STOCK_PREFETCH = null;
-        } else if (STOCK_API_URL && window.location.protocol !== 'file:') {
-          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
-          try {
-            const res = await fetch(STOCK_API_URL, {
-              cache: 'no-cache',
-              signal: ctrl ? ctrl.signal : undefined
-            });
-            if (res.ok) data = await res.json();
-          } finally {
-            if (timer) clearTimeout(timer);
-          }
-        }
-        const nextSet = extractInStockSet(data);
-        if (!nextSet) return false;
-
-        const changed = liveInStockSet === null ||
-          nextSet.size !== liveInStockSet.size ||
-          Array.from(nextSet).some(c => !liveInStockSet.has(c));
-        liveInStockSet = nextSet;
-        saveCachedInStock(nextSet);
-
-        const removedCount = pruneOutOfStockSelection(shouldRerender);
-        if (shouldRerender && (changed || removedCount > 0)) {
-          renderBrandPills();
-          renderCatalogGrid();
-          updateSelectionSummaryUI();
-          if (detailsDialog.open) {
-            syncModalStockUI(catalogById.get(currentModalProductId));
-          }
-        }
-        return changed || removedCount > 0;
-      } catch (err) {
-        return false;
-      }
     }
 
     function getSelectedItemsSorted() {
@@ -1691,8 +1540,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     function getBrandCounts() {
       const counts = {};
       let miniCount = 0;
-      const inStockList = getInStockCatalog();
-      inStockList.forEach(item => {
+      visibleCatalog.forEach(item => {
         if (isMiniPerfume(item)) {
           miniCount += 1;
         } else {
@@ -1700,15 +1548,15 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
         }
       });
       const sortedBrands = Object.keys(counts).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-      return { counts, miniCount, sortedBrands, inStockTotal: inStockList.length };
+      return { counts, miniCount, sortedBrands };
     }
 
     function renderBrandPills() {
-      const { miniCount, sortedBrands, inStockTotal } = getBrandCounts();
+      const { miniCount, sortedBrands } = getBrandCounts();
       const validFilters = new Set(sortedBrands);
       if (miniCount > 0) validFilters.add(MINI_FILTER_KEY);
       if (activeBrand !== 'All' && !validFilters.has(activeBrand)) { activeBrand = 'All'; }
-      let html = `<button type="button" data-brand="All" class="brand-pill ${activeBrand === 'All' ? 'active' : ''}"><span>All</span><span class="pill-count">${inStockTotal}</span></button>`;
+      let html = `<button type="button" data-brand="All" class="brand-pill ${activeBrand === 'All' ? 'active' : ''}"><span>All</span><span class="pill-count">${visibleCatalog.length}</span></button>`;
       if (miniCount > 0) {
         const safeMini = escapeHtml(MINI_FILTER_KEY);
         html += `<button type="button" data-brand="${safeMini}" class="brand-pill ${activeBrand === MINI_FILTER_KEY ? 'active' : ''}"><span>${safeMini}</span></button>`;
@@ -1725,21 +1573,15 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
 
     function getFilteredCatalog() {
       const q = normalizeSearchText(searchQuery.trim());
-      const hasSearch = q.length > 0;
       const numericQuery = q.replace(/^#/, '').replace(/^yyx-/, '').replace(/^0+/, '');
       return visibleCatalog.filter(item => {
-        const oos = isProductOutOfStock(item);
-        if (showSelectedOnly) {
-          if (!(selection[item.code] > 0) || oos) return false;
-        } else if (!hasSearch && oos) {
-          return false;
-        }
+        if (showSelectedOnly && !(selection[item.code] > 0)) return false;
         if (activeBrand === MINI_FILTER_KEY) {
           if (!isMiniPerfume(item)) return false;
         } else if (activeBrand !== 'All') {
           if (isMiniPerfume(item) || item.brand !== activeBrand) return false;
         }
-        if (!hasSearch) return true;
+        if (!q) return true;
         const codeLower = item.code.toLowerCase();
         const brandLower = normalizeSearchText(item.brand);
         const titleLower = normalizeSearchText(item.title);
@@ -1814,19 +1656,12 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       pendingImgQueue = [];
       currentFilteredList = getFilteredCatalog();
       renderedCount = 0;
-      const inStockTotal = getInStockCatalog().length;
-      const hasSearch = searchQuery.trim().length > 0;
-      if (heroStylesReady) {
-        heroStylesReady.textContent = `${inStockTotal} Styles Ready`;
-      }
-      stylesCountBadge.textContent = hasSearch
-        ? `${currentFilteredList.length} ${currentFilteredList.length === 1 ? 'result' : 'results'}`
-        : `${currentFilteredList.length} / ${inStockTotal} styles`;
+      stylesCountBadge.textContent = `${currentFilteredList.length} / ${visibleCatalog.length} styles`;
       const emptyResetBtn = document.getElementById('empty-reset-btn');
-      if (emptyResetBtn) { emptyResetBtn.textContent = `Show all ${inStockTotal} styles`; }
+      if (emptyResetBtn) { emptyResetBtn.textContent = `Show all ${visibleCatalog.length} styles`; }
       const filterParts = [];
       if (activeBrand !== 'All') filterParts.push(activeBrand);
-      if (hasSearch) filterParts.push(`"${searchQuery.trim()}"`);
+      if (searchQuery.trim()) filterParts.push(`"${searchQuery.trim()}"`);
       if (showSelectedOnly) filterParts.push('Selected only');
       if (filterParts.length === 0) {
         collectionLabel.textContent = 'The complete collection';
@@ -1952,14 +1787,11 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     }
 
     function getModalNavList() {
-      const inStockList = getInStockCatalog();
-      const list = currentFilteredList.length > 0 ? currentFilteredList : inStockList;
+      const list = currentFilteredList.length > 0 ? currentFilteredList : visibleCatalog;
       const idx = list.findIndex(item => item.id === currentModalProductId);
       if (idx === -1) {
-        const curItem = catalogById.get(currentModalProductId);
-        const fallbackList = (curItem && isProductOutOfStock(curItem)) ? visibleCatalog : inStockList;
-        const fallbackIdx = fallbackList.findIndex(item => item.id === currentModalProductId);
-        return { list: fallbackList, idx: fallbackIdx === -1 ? 0 : fallbackIdx };
+        const fallbackIdx = visibleCatalog.findIndex(item => item.id === currentModalProductId);
+        return { list: visibleCatalog, idx: fallbackIdx === -1 ? 0 : fallbackIdx };
       }
       return { list, idx };
     }
@@ -1987,6 +1819,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       const item = catalogById.get(numericId);
       if (isNaN(numericId) || !item || isProductHidden(item)) return;
       currentModalProductId = numericId;
+      const qty = selection[item.code] || 0;
       const { list, idx } = getModalNavList();
       modalImageZoomWrap.classList.remove('zoomed');
 
@@ -2000,7 +1833,23 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       const category = getProductCategory(item);
       modalSpecSubtitle.textContent = category ? `${item.volume} · ${category}` : item.volume;
       modalFilterBrandLabel.textContent = isMiniPerfume(item) ? `View all ${MINI_FILTER_KEY}` : `View all ${item.brand} styles`;
-      syncModalStockUI(item);
+
+      const isOos = isProductOutOfStock(item);
+      const qtyHeader = detailsDialog.querySelector('.details-qty-header');
+      const stepperRow = detailsDialog.querySelector('.modal-stepper-row');
+      let oosNotice = detailsDialog.querySelector('#modal-oos-notice');
+      if (!oosNotice && stepperRow) {
+        oosNotice = document.createElement('div');
+        oosNotice.id = 'modal-oos-notice';
+        oosNotice.className = 'details-oos-notice hidden';
+        oosNotice.textContent = 'Currently Out of Stock · Restocking Soon';
+        stepperRow.parentNode.insertBefore(oosNotice, stepperRow);
+      }
+      if (qtyHeader) qtyHeader.classList.toggle('hidden', isOos);
+      if (stepperRow) stepperRow.classList.toggle('hidden', isOos);
+      if (oosNotice) oosNotice.classList.toggle('hidden', !isOos);
+      modalClearItemBtn.classList.toggle('hidden', isOos || qty === 0);
+      modalImage.style.filter = isOos ? 'grayscale(100%)' : '';
 
       const token = ++modalLoadToken;
       const candidates = getCandidateUrls(numericId, true);
@@ -2014,6 +1863,7 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       modalImage.dataset.loaded = '1';
       modalImage.dataset.fallback = '0';
       modalImage.alt = `${item.code} ${item.title}`;
+      modalQtyInput.value = String(isOos ? 0 : qty);
 
       if (cachedThumb) {
         modalImageZoomWrap.classList.remove('is-loading');
@@ -2289,30 +2139,14 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
     document.getElementById('modal-filter-by-brand-btn').addEventListener('click', () => {
       const item = catalogById.get(currentModalProductId);
       if (!item) return;
-      const targetFilter = isMiniPerfume(item) ? MINI_FILTER_KEY : item.brand;
-      const hasInStock = getInStockCatalog().some(x =>
-        targetFilter === MINI_FILTER_KEY ? isMiniPerfume(x) : (!isMiniPerfume(x) && x.brand === targetFilter)
-      );
+      activeBrand = isMiniPerfume(item) ? MINI_FILTER_KEY : item.brand;
       showSelectedOnly = false;
-      detailsDialog.close();
-      if (!hasInStock) {
-        activeBrand = 'All';
-        searchQuery = item.brand;
-        searchInput.value = item.brand;
-        clearSearchBtn.classList.remove('hidden');
-        renderBrandPills();
-        renderCatalogGrid();
-        updateSelectionSummaryUI();
-        showToast(`All ${item.brand} styles are currently out of stock`);
-        requestAnimationFrame(() => scrollToBrandResults(true));
-        return;
-      }
-      activeBrand = targetFilter;
       if (searchQuery) {
         searchQuery = '';
         searchInput.value = '';
         clearSearchBtn.classList.add('hidden');
       }
+      detailsDialog.close();
       renderBrandPills();
       renderCatalogGrid();
       updateSelectionSummaryUI();
@@ -2381,33 +2215,9 @@ B211~Louis Vuitton~Attrape-Rêves~100ML`;
       if (document.visibilityState === 'visible') setTimeout(recoverStalledImages, 150);
     });
 
-    if (hasLocalStockCache) {
-      renderBrandPills();
-      renderCatalogGrid();
-      updateSelectionSummaryUI();
-      syncStockStatus(true);
-    } else {
-      updateSelectionSummaryUI();
-      const stockReq = syncStockStatus(false);
-      const graceTimer = new Promise(resolve => setTimeout(() => resolve('timeout'), INITIAL_STOCK_WAIT_MS));
-      Promise.race([stockReq, graceTimer]).then(result => {
-        pruneOutOfStockSelection(false);
-        renderBrandPills();
-        renderCatalogGrid();
-        updateSelectionSummaryUI();
-        if (result === 'timeout') {
-          stockReq.then(changed => {
-            if (changed) {
-              renderBrandPills();
-              renderCatalogGrid();
-              updateSelectionSummaryUI();
-              if (detailsDialog.open) syncModalStockUI(catalogById.get(currentModalProductId));
-            }
-          });
-        }
-      });
-    }
-
+    renderBrandPills();
+    renderCatalogGrid();
+    updateSelectionSummaryUI();
     setTimeout(recoverStalledImages, 2000);
     window.scrollTo(0, 0);
   })();
